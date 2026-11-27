@@ -203,20 +203,20 @@ background:rgba(10,18,38,.72);border:1px solid rgba(255,190,90,.45);border-radiu
 //   today:[戶別…] }                          ← 今天要你確認的戶（第1期圖面合規檢查結果帶入）
 // =====================================================================
 const DEMO={
- stages:['申請','送件','AI 預檢','工務審','簽認','帳款','施工核對','驗屋','結案'],
+ stages:['申請','送件','AI 預檢','工務審','簽認','帳款','施工核對','結案'],
  stations:[
-  {name:'預檢',desc:'圖面合規、法規距離初檢',done:18,avg:42,queue:2,load:64},
+  {name:'預檢',desc:'客變規則初檢（D 條款）',done:18,avg:42,queue:2,load:64},
   {name:'比對',desc:'變更前後圖面差異比對',done:14,avg:51,queue:1,load:48},
   {name:'計價',desc:'追加減項目試算',done:9,avg:66,queue:3,load:72},
   {name:'文書',desc:'變更單、通知書產出',done:21,avg:30,queue:0,load:35},
   {name:'審圖',desc:'隔間、水電、消防審圖',done:11,avg:88,queue:2,load:81},
-  {name:'驗屋整理',desc:'驗屋缺失照片分類',done:6,avg:57,queue:1,load:40}],
+  {name:'結案整理',desc:'施工缺失與結案文件整理',done:6,avg:57,queue:1,load:40}],
  // 各工位平常輪流處理的關卡（示範用）
- beat:[[2],[2,6],[5,3],[1,4],[3,2],[7]],
+ beat:[[2],[2,6],[5,3],[1,4],[3,2],[6,7]],
  cases:[
  {id:'A3F',who:'王○○',ev:[
   [1,3,'run','A3F 送件資料整理中','變更申請書、平面草圖 4 張'],
-  [2,0,'run','A3F 圖面合規檢查中','逃生距離、排煙窗面積比對法規'],
+  [2,0,'run','A3F 客變規則檢查中','漏電迴路、樑寬×樑深標註、「新增」字樣'],
   [2,4,'run','A3F 隔間與水電審圖中','新增隔間 1 道、插座移位 3 處'],
   [3,-1,'wait','A3F 待李副理確認','AI 預檢全數通過，送工務審'],
   [3,-1,'ok','A3F 已核准','李副理 確認通過'],
@@ -228,9 +228,9 @@ const DEMO={
   [3,-1,'ng','B11F 已退件','排水坡度不足，請改移位距離']]},
  {id:'C7F',who:'林○○',ev:[
   [6,1,'run','C7F 現場照片核對中','施工照片 18 張對照變更圖'],
-  [7,5,'run','C7F 驗屋缺失整理中','分類 3 項：油漆、矽利康、門檔'],
-  [7,-1,'wait','C7F 待李副理確認','缺失已改善照片齊全'],
-  [8,-1,'ok','C7F 已結案','驗屋完成，客變結案']]},
+  [6,5,'run','C7F 施工缺失整理中','分類 3 項：插座位置、止水墩、門檔'],
+  [6,-1,'wait','C7F 待李副理確認','缺失已改善照片齊全'],
+  [7,-1,'ok','C7F 已結案','施工核對完成，客變結案']]},
  {id:'D5F',who:'張○○',ev:[
   [5,2,'run','D5F 追加款核對中','追加 3 項、減作 1 項'],
   [5,3,'run','D5F 帳款通知產出中','繳款通知書 1 份'],
@@ -238,9 +238,9 @@ const DEMO={
   [5,-1,'ok','D5F 已核准','帳款通知已寄出']]}],
  others:['A5F','A8F','B2F','B6F','B14F','C3F','C9F','D2F','D10F','E4F','E8F','E12F'],
  houses:[
-  {id:'A8F',owner:'黃○○',light:'r',stage:2,days:3,status:'AI 初審發現 2 個問題，退件草稿已寫好',
-   addsub:[['新增隔間牆 1 道',18000],['取消和室架高',-9500]],issues:['逃生通道淨寬 82 cm，低於 90 cm','排煙窗有效面積不足 0.3 ㎡'],
-   next:'確認退件（AI 退件草稿已寫好）',draft:'黃先生您好：\n您 11/24 送出的 A8F 客變申請，經 AI 初審有 2 處不符規定：\n1. 新隔間後逃生通道淨寬 82 cm，需至少 90 cm。\n2. 排煙窗有效面積不足 0.3 ㎡。\n請調整後重新送件，我們會在 1 個工作天內回覆。',
+  {id:'A8F',owner:'黃○○',light:'r',stage:2,days:3,status:'AI 初審發現 3 個問題，退件草稿已寫好',
+   addsub:[['新增隔間牆 1 道',18000],['取消和室架高',-9500]],issues:['D-12 浴室插座未接漏電斷路器迴路','D-14 新增樑未標「樑寬×樑深」','D-11 圖面寫「新增」字樣，應改標變更內容'],
+   next:'確認退件（AI 退件草稿已寫好）',draft:'黃先生您好：\n您 11/24 送出的 A8F 客變申請，經 AI 初審有 3 處需修正：\n1. 浴室插座未接漏電斷路器迴路（D-12）。\n2. 樑未標「樑寬×樑深」（D-14）。\n3. 圖面寫有「新增」字樣，請改標實際變更內容（D-11）。\n請調整後重新送件，我們會在 1 個工作天內回覆。',
    act:{label:'確認退件',kind:'reject',done:'已確認退件，通知排入寄送'}},
   {id:'B6F',owner:'吳○○',light:'y',stage:4,days:1,status:'變更確認單已產出，等你簽名',
    addsub:[['廚房插座 +2 組',3200],['玄關櫃取消',-6800]],issues:[],next:'簽名 B6F 變更確認單',
@@ -255,8 +255,8 @@ const DEMO={
   {id:'A3F',owner:'王○○',light:'g',stage:2,days:0,status:'AI 圖面合規檢查中',addsub:[['新增隔間 1 道',15000],['插座移位 3 處',2400]],issues:[],next:'不用處理，AI 處理中',act:null},
   {id:'A5F',owner:'許○○',light:'g',stage:1,days:0,status:'送件資料齊全',addsub:[],issues:[],next:'不用處理，等 AI 預檢',act:null},
   {id:'B2F',owner:'郭○○',light:'g',stage:6,days:0,status:'施工中，照片按日回傳',addsub:[['浴室止水墩',4200]],issues:[],next:'不用處理',act:null},
-  {id:'C7F',owner:'林○○',light:'g',stage:7,days:0,status:'AI 整理驗屋缺失中',addsub:[['油漆補修',0]],issues:[],next:'不用處理，AI 處理中',act:null},
-  {id:'E4F',owner:'蔡○○',light:'g',stage:8,days:0,status:'已結案',addsub:[['追加燈具 4 盞',9800]],issues:[],next:'已結案',act:null}],
+  {id:'C7F',owner:'林○○',light:'g',stage:6,days:0,status:'AI 整理施工核對缺失中',addsub:[['插座位置修正',0]],issues:[],next:'不用處理，AI 處理中',act:null},
+  {id:'E4F',owner:'蔡○○',light:'g',stage:7,days:0,status:'已結案',addsub:[['追加燈具 4 盞',9800]],issues:[],next:'已結案',act:null}],
  today:['A8F','B6F','D5F']
 };
 function demoSource(){ // 示範：自動循環播放假案例
@@ -545,7 +545,7 @@ addEventListener('pointerleave',hideTip);
 // ===== 第一次打開：三步導覽（看完不再出現） =====
 const TOUR=[
  {el:()=>mobile?$('tabL'):$('left'),t:'這是案件',d:'每一戶一行：燈號看狀態（紅＝有問題、黃＝等你確認、綠＝順利），後面是卡在哪一關、等了幾天。'},
- {el:()=>bar,t:'這是流程',d:'申請到結案 9 關，亮橘＝進行中、綠＝通過、紅＝被擋。發光小點是 AI 工位，會沿細線流到它正在處理的關卡。'},
+ {el:()=>bar,t:'這是流程',d:'申請到結案 8 關，亮橘＝進行中、綠＝通過、紅＝被擋。發光小點是 AI 工位，會沿細線流到它正在處理的關卡。'},
  {el:()=>$('go').hidden?card:$('go'),t:'點這裡處理',d:'中央卡永遠寫著「下一步」，按最大的按鈕就直接去做。會動、亮起來的光點與關卡都能點。'}];
 let tourI=-1;
 function tourShow(i){tourI=i;const s=TOUR[i];const r=s.el().getBoundingClientRect(),pad=6;const ho=$('hole');
