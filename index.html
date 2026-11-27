@@ -145,7 +145,7 @@ background:rgba(10,18,38,.72);border:1px solid rgba(255,190,90,.45);border-radiu
  #tabs{display:flex;gap:8px;padding-top:4px}
  #tabs button{flex:1;cursor:pointer;font-size:13px;padding:10px 6px;border-radius:12px;border:1px solid var(--line);background:rgba(12,20,40,.62);display:flex;align-items:center;justify-content:center;gap:6px}
  #tabs button:before{content:"";width:24px;height:3px;border-radius:2px;background:rgba(160,190,230,.55)}
- #agenda{top:70px}
+ #agenda{top:var(--agTop,86px);max-height:calc(100dvh - var(--agTop,86px) - 10px);overflow:auto}
 }
 </style>
 </head>
@@ -447,6 +447,8 @@ const SP_ST=ST.map(s=>glowSprite(s.c.join(','),64));
 function resize(){
  DPR=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';
  mobile=W<=640;if(!mobile)closePanels();layout();
+ // 手機版今日待辦卡放在按鈕列下方，不蓋標題與開關（1128）
+ document.documentElement.style.setProperty('--agTop',Math.round(rmBtn.offsetTop+rmBtn.offsetHeight+8)+'px');
 }
 // 手機版（1128）：球只畫在 #ballbox 裡，字卡排在球下方；頁面可上下捲，所以每格重算位置
 function layout(){const r=(mobile?$('ballbox'):stage).getBoundingClientRect();let top=r.top,bot=r.bottom;
